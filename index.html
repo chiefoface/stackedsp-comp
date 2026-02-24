@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startup Comp Benchmarker | StackedSP</title>
+    <meta name="description" content="Free startup compensation benchmarking tool. Compare salaries and equity by role, level, stage, and location.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="https://stackedsp.com/wp-content/uploads/2022/06/cropped-Stacked-Favicon-512-×-512-px-32x32.png">
+    <style>
+        :root {
+            --bg: #F5F5F3;
+            --bg-card: #FFFFFF;
+            --accent: #dbff00;
+            --blue: #344a82;
+            --black: #1a1a1a;
+            --gray-dark: #4a4a4a;
+            --gray: #7a7a7a;
+            --gray-light: #b5b5b5;
+            --border: #e5e5e3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--black);
+            font-size: 16px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.01em;
+            line-height: 1;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            padding: 24px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--black);
+        }
+
+        .logo img {
+            height: 24px;
+        }
+
+        .logo span {
+            font-size: 13px;
+            color: var(--gray);
+            padding-left: 12px;
+            border-left: 1px solid var(--border);
+        }
+
+        .header-cta {
+            font-size: 13px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .header-cta:hover {
+            color: var(--black);
+        }
+
+        /* Hero */
+        .hero {
+            padding: 80px 0 60px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(40px, 6vw, 64px);
+            margin-bottom: 16px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--gray-dark);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Tool */
+        .tool {
+            padding: 0 0 100px;
+        }
+
+        .tool-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 48px;
+        }
+
+        /* Filters */
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .filter-group select {
+            appearance: none;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 14px 40px 14px 16px;
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--black);
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%237a7a7a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            transition: border-color 0.2s;
+        }
+
+        .filter-group select:hover {
+            border-color: var(--gray-light);
+        }
+
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--blue);
+        }
+
+        /* Results */
+        .results {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 48px;
+        }
+
+        .salary-section h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 24px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .salary-display {
+            margin-bottom: 40px;
+        }
+
+        .salary-main {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .salary-amount {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 72px;
+            line-height: 1;
+            color: var(--black);
+        }
+
+        .salary-suffix {
+            font-size: 24px;
+            color: var(--gray);
+        }
+
+        .salary-label {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        /* Range Bar */
+        .range-bar {
+            margin-top: 32px;
+        }
+
+        .range-bar-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .range-label {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .range-track {
+            height: 8px;
+            background: var(--bg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .range-fill {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            background: var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .range-values {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+
+        .range-value {
+            text-align: center;
+        }
+
+        .range-value-amount {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--black);
+        }
+
+        .range-value-label {
+            font-size: 11px;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        /* Equity Section */
+        .equity-section h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 24px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .equity-range {
+            background: var(--bg);
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .equity-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 36px;
+            color: var(--black);
+            margin-bottom: 4px;
+        }
+
+        .equity-label {
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        .equity-note {
+            font-size: 12px;
+            color: var(--gray-light);
+            line-height: 1.5;
+        }
+
+        /* Insights */
+        .insights {
+            margin-top: 48px;
+            padding-top: 48px;
+            border-top: 1px solid var(--border);
+        }
+
+        .insights h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 20px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .insight-items {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .insight-item {
+            padding: 20px;
+            background: var(--bg);
+        }
+
+        .insight-item p {
+            font-size: 14px;
+            color: var(--gray-dark);
+            line-height: 1.6;
+        }
+
+        /* CTA */
+        .cta {
+            margin-top: 48px;
+            padding: 40px;
+            background: var(--black);
+            text-align: center;
+        }
+
+        .cta h3 {
+            font-size: 28px;
+            color: var(--bg);
+            margin-bottom: 8px;
+        }
+
+        .cta p {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--black);
+            padding: 14px 32px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .cta-btn:hover {
+            background: #fff;
+        }
+
+        /* Footer */
+        footer {
+            padding: 32px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: var(--gray-light);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+            list-style: none;
+        }
+
+        .footer-links a {
+            font-size: 12px;
+            color: var(--gray);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--black);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .filters {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .results {
+                grid-template-columns: 1fr;
+            }
+
+            .insight-items {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .tool-card {
+                padding: 24px;
+            }
+
+            .salary-amount {
+                font-size: 56px;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="https://stackedsp.com" class="logo">
+                <img src="https://chiefoface.github.io/stackedsp-site/logo-dark.svg" alt="StackedSP">
+                <span>Comp Benchmarker</span>
+            </a>
+            <a href="mailto:ilan@stackedsp.com" class="header-cta">Work with us</a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Startup Compensation Data</h1>
+            <p>Benchmark salaries and equity for technical roles at venture-backed startups.</p>
+        </div>
+    </section>
+
+    <section class="tool">
+        <div class="container">
+            <div class="tool-card">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Role</label>
+                        <select id="role">
+                            <option value="swe">Software Engineer</option>
+                            <option value="senior-swe">Senior Software Engineer</option>
+                            <option value="staff-swe">Staff Engineer</option>
+                            <option value="principal-swe">Principal Engineer</option>
+                            <option value="em">Engineering Manager</option>
+                            <option value="director">Director of Engineering</option>
+                            <option value="vpe">VP of Engineering</option>
+                            <option value="ml">ML Engineer</option>
+                            <option value="senior-ml">Senior ML Engineer</option>
+                            <option value="data">Data Engineer</option>
+                            <option value="devops">DevOps / SRE</option>
+                            <option value="mobile">Mobile Engineer</option>
+                            <option value="frontend">Frontend Engineer</option>
+                            <option value="backend">Backend Engineer</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Stage</label>
+                        <select id="stage">
+                            <option value="seed">Seed</option>
+                            <option value="seriesA">Series A</option>
+                            <option value="seriesB">Series B</option>
+                            <option value="seriesC">Series C+</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Location</label>
+                        <select id="location">
+                            <option value="sf">San Francisco / Bay Area</option>
+                            <option value="nyc">New York City</option>
+                            <option value="toronto">Toronto</option>
+                            <option value="seattle">Seattle</option>
+                            <option value="austin">Austin</option>
+                            <option value="remote-us">Remote (US)</option>
+                            <option value="remote-global">Remote (Global)</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Experience</label>
+                        <select id="experience">
+                            <option value="mid">3-5 years</option>
+                            <option value="senior">5-8 years</option>
+                            <option value="staff">8-12 years</option>
+                            <option value="principal">12+ years</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="results">
+                    <div class="salary-section">
+                        <h2>Base Salary</h2>
+                        <div class="salary-display">
+                            <div class="salary-main">
+                                <span class="salary-amount" id="salary-median">$185,000</span>
+                            </div>
+                            <div class="salary-label">Median (50th percentile)</div>
+                        </div>
+
+                        <div class="range-bar">
+                            <div class="range-bar-header">
+                                <span class="range-label">Salary Range</span>
+                            </div>
+                            <div class="range-track">
+                                <div class="range-fill" id="range-fill" style="left: 15%; width: 70%;"></div>
+                            </div>
+                            <div class="range-values">
+                                <div class="range-value">
+                                    <div class="range-value-amount" id="salary-p10">$155K</div>
+                                    <div class="range-value-label">10th</div>
+                                </div>
+                                <div class="range-value">
+                                    <div class="range-value-amount" id="salary-p50">$185K</div>
+                                    <div class="range-value-label">50th</div>
+                                </div>
+                                <div class="range-value">
+                                    <div class="range-value-amount" id="salary-p90">$220K</div>
+                                    <div class="range-value-label">90th</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="equity-section">
+                        <h2>Equity</h2>
+                        <div class="equity-range">
+                            <div class="equity-value" id="equity-range">0.05% - 0.15%</div>
+                            <div class="equity-label">Typical equity range</div>
+                        </div>
+                        <p class="equity-note" id="equity-note">Equity at seed stage is typically higher to offset lower salaries and higher risk. Expect 4-year vesting with a 1-year cliff.</p>
+                    </div>
+                </div>
+
+                <div class="insights">
+                    <h2>Market Insights</h2>
+                    <div class="insight-items">
+                        <div class="insight-item">
+                            <p id="insight-1">Series A companies typically pay 10-15% below market to preserve runway, offsetting with equity upside.</p>
+                        </div>
+                        <div class="insight-item">
+                            <p id="insight-2">SF/Bay Area commands a 15-25% premium over other US tech hubs for equivalent roles.</p>
+                        </div>
+                        <div class="insight-item">
+                            <p id="insight-3">Top-tier candidates often receive offers at the 75th-90th percentile regardless of company stage.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cta">
+                    <h3>Need help hiring?</h3>
+                    <p>We place elite technical talent at venture-backed startups.</p>
+                    <a href="mailto:ilan@stackedsp.com" class="cta-btn">Talk to StackedSP</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <span class="footer-text">Data compiled from public sources and StackedSP placement data. Updated Q1 2026.</span>
+                <ul class="footer-links">
+                    <li><a href="https://stackedsp.com">StackedSP</a></li>
+                    <li><a href="mailto:ilan@stackedsp.com">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Compensation data (realistic startup ranges)
+        const compData = {
+            // Role base multipliers
+            roles: {
+                'swe': { base: 150000, equity: [0.02, 0.08] },
+                'senior-swe': { base: 185000, equity: [0.05, 0.15] },
+                'staff-swe': { base: 230000, equity: [0.1, 0.25] },
+                'principal-swe': { base: 275000, equity: [0.15, 0.4] },
+                'em': { base: 210000, equity: [0.1, 0.25] },
+                'director': { base: 260000, equity: [0.2, 0.5] },
+                'vpe': { base: 320000, equity: [0.5, 1.5] },
+                'ml': { base: 175000, equity: [0.05, 0.12] },
+                'senior-ml': { base: 220000, equity: [0.08, 0.2] },
+                'data': { base: 160000, equity: [0.03, 0.1] },
+                'devops': { base: 170000, equity: [0.04, 0.12] },
+                'mobile': { base: 165000, equity: [0.04, 0.12] },
+                'frontend': { base: 155000, equity: [0.03, 0.1] },
+                'backend': { base: 165000, equity: [0.04, 0.12] }
+            },
+            // Stage multipliers
+            stages: {
+                'seed': { salary: 0.85, equityMult: 1.5 },
+                'seriesA': { salary: 0.95, equityMult: 1.0 },
+                'seriesB': { salary: 1.05, equityMult: 0.7 },
+                'seriesC': { salary: 1.15, equityMult: 0.5 }
+            },
+            // Location multipliers
+            locations: {
+                'sf': 1.2,
+                'nyc': 1.15,
+                'seattle': 1.1,
+                'austin': 0.95,
+                'toronto': 0.85,
+                'remote-us': 1.0,
+                'remote-global': 0.8
+            },
+            // Experience multipliers
+            experience: {
+                'mid': 0.9,
+                'senior': 1.0,
+                'staff': 1.1,
+                'principal': 1.2
+            }
+        };
+
+        function formatCurrency(num) {
+            if (num >= 1000000) {
+                return '$' + (num / 1000000).toFixed(1) + 'M';
+            }
+            return '$' + Math.round(num / 1000) + 'K';
+        }
+
+        function formatCurrencyFull(num) {
+            return '$' + num.toLocaleString();
+        }
+
+        function updateCompensation() {
+            const role = document.getElementById('role').value;
+            const stage = document.getElementById('stage').value;
+            const location = document.getElementById('location').value;
+            const experience = document.getElementById('experience').value;
+
+            const roleData = compData.roles[role];
+            const stageData = compData.stages[stage];
+            const locationMult = compData.locations[location];
+            const expMult = compData.experience[experience];
+
+            // Calculate base salary
+            const baseSalary = roleData.base * stageData.salary * locationMult * expMult;
+            
+            // Calculate percentiles
+            const p10 = Math.round(baseSalary * 0.85 / 1000) * 1000;
+            const p50 = Math.round(baseSalary / 1000) * 1000;
+            const p90 = Math.round(baseSalary * 1.2 / 1000) * 1000;
+
+            // Update salary display
+            document.getElementById('salary-median').textContent = formatCurrencyFull(p50);
+            document.getElementById('salary-p10').textContent = formatCurrency(p10);
+            document.getElementById('salary-p50').textContent = formatCurrency(p50);
+            document.getElementById('salary-p90').textContent = formatCurrency(p90);
+
+            // Calculate equity
+            const equityLow = roleData.equity[0] * stageData.equityMult;
+            const equityHigh = roleData.equity[1] * stageData.equityMult;
+            
+            document.getElementById('equity-range').textContent = 
+                equityLow.toFixed(2) + '% - ' + equityHigh.toFixed(2) + '%';
+
+            // Update equity note based on stage
+            const equityNotes = {
+                'seed': 'Seed stage equity is typically higher to offset lower cash compensation and higher risk. Standard 4-year vesting with 1-year cliff.',
+                'seriesA': 'Series A equity balances cash and upside. Expect standard 4-year vesting. Some companies offer acceleration on acquisition.',
+                'seriesB': 'Series B companies offer more competitive cash with moderate equity. RSUs may replace options at this stage.',
+                'seriesC': 'Later stage companies emphasize cash compensation. Equity is lower but more liquid with clearer exit path.'
+            };
+            document.getElementById('equity-note').textContent = equityNotes[stage];
+
+            // Update insights based on selections
+            updateInsights(role, stage, location);
+        }
+
+        function updateInsights(role, stage, location) {
+            const insights = [];
+
+            // Stage insight
+            if (stage === 'seed') {
+                insights.push('Seed stage companies typically offer 15-20% below market salary, offsetting with 2-3x more equity than later stages.');
+            } else if (stage === 'seriesA') {
+                insights.push('Series A companies balance cash and equity. Top candidates can negotiate for either, depending on risk appetite.');
+            } else {
+                insights.push('Later stage companies compete primarily on cash compensation, with equity representing a smaller portion of total comp.');
+            }
+
+            // Location insight
+            if (location === 'sf') {
+                insights.push('Bay Area remains the highest-paying market, though the gap has narrowed as remote work expands talent pools.');
+            } else if (location === 'toronto') {
+                insights.push('Toronto offers strong talent at 15-20% below US rates. Consider USD-denominated offers to stay competitive.');
+            } else if (location.includes('remote')) {
+                insights.push('Remote compensation varies widely. Some companies pay local rates, others use location-agnostic bands.');
+            } else {
+                insights.push('Secondary markets are increasingly competitive. Top talent expects within 10% of SF rates.');
+            }
+
+            // Role insight
+            if (role.includes('ml') || role.includes('senior-ml')) {
+                insights.push('ML/AI talent commands a 15-25% premium over equivalent generalist roles due to supply constraints.');
+            } else if (role === 'vpe' || role === 'director') {
+                insights.push('Engineering leadership comp varies significantly based on company size, team scope, and board relationships.');
+            } else {
+                insights.push('Top-tier individual contributors often earn more than first-line managers. IC tracks are increasingly common.');
+            }
+
+            document.getElementById('insight-1').textContent = insights[0];
+            document.getElementById('insight-2').textContent = insights[1];
+            document.getElementById('insight-3').textContent = insights[2];
+        }
+
+        // Add event listeners
+        document.querySelectorAll('select').forEach(select => {
+            select.addEventListener('change', updateCompensation);
+        });
+
+        // Initial calculation
+        updateCompensation();
+    </script>
+</body>
+</html>
