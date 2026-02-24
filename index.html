@@ -187,7 +187,7 @@
         }
 
         .salary-display {
-            margin-bottom: 40px;
+            margin-bottom: 32px;
         }
 
         .salary-main {
@@ -204,19 +204,44 @@
             color: var(--black);
         }
 
-        .salary-suffix {
-            font-size: 24px;
-            color: var(--gray);
-        }
-
         .salary-label {
             font-size: 14px;
             color: var(--gray);
         }
 
+        /* Percentile Toggle */
+        .percentile-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .percentile-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .percentile-btn:hover {
+            border-color: var(--gray-light);
+            color: var(--black);
+        }
+
+        .percentile-btn.active {
+            background: var(--black);
+            border-color: var(--black);
+            color: var(--bg);
+        }
+
         /* Range Bar */
         .range-bar {
-            margin-top: 32px;
+            margin-top: 24px;
         }
 
         .range-bar-header {
@@ -245,6 +270,16 @@
             transition: all 0.3s ease;
         }
 
+        .range-marker {
+            position: absolute;
+            top: -4px;
+            width: 4px;
+            height: 16px;
+            background: var(--black);
+            transform: translateX(-50%);
+            transition: left 0.3s ease;
+        }
+
         .range-values {
             display: flex;
             justify-content: space-between;
@@ -253,6 +288,14 @@
 
         .range-value {
             text-align: center;
+            cursor: pointer;
+            padding: 8px;
+            margin: -8px;
+            transition: opacity 0.2s;
+        }
+
+        .range-value:hover {
+            opacity: 0.7;
         }
 
         .range-value-amount {
@@ -266,6 +309,10 @@
             color: var(--gray);
             text-transform: uppercase;
             letter-spacing: 0.03em;
+        }
+
+        .range-value.active .range-value-amount {
+            color: var(--blue);
         }
 
         /* Equity Section */
@@ -433,6 +480,10 @@
                 font-size: 56px;
             }
 
+            .percentile-toggle {
+                flex-wrap: wrap;
+            }
+
             .footer-content {
                 flex-direction: column;
                 gap: 16px;
@@ -516,30 +567,38 @@
                 <div class="results">
                     <div class="salary-section">
                         <h2>Base Salary</h2>
+                        
+                        <div class="percentile-toggle">
+                            <button class="percentile-btn" data-percentile="p10">10th Percentile</button>
+                            <button class="percentile-btn active" data-percentile="p50">50th Percentile</button>
+                            <button class="percentile-btn" data-percentile="p90">90th Percentile</button>
+                        </div>
+
                         <div class="salary-display">
                             <div class="salary-main">
-                                <span class="salary-amount" id="salary-median">$185,000</span>
+                                <span class="salary-amount" id="salary-display">$185,000</span>
                             </div>
-                            <div class="salary-label">Median (50th percentile)</div>
+                            <div class="salary-label" id="salary-label">Median base salary</div>
                         </div>
 
                         <div class="range-bar">
                             <div class="range-bar-header">
-                                <span class="range-label">Salary Range</span>
+                                <span class="range-label">Full Range</span>
                             </div>
                             <div class="range-track">
-                                <div class="range-fill" id="range-fill" style="left: 15%; width: 70%;"></div>
+                                <div class="range-fill" id="range-fill" style="left: 0%; width: 100%;"></div>
+                                <div class="range-marker" id="range-marker" style="left: 50%;"></div>
                             </div>
                             <div class="range-values">
-                                <div class="range-value">
+                                <div class="range-value" data-percentile="p10">
                                     <div class="range-value-amount" id="salary-p10">$155K</div>
                                     <div class="range-value-label">10th</div>
                                 </div>
-                                <div class="range-value">
+                                <div class="range-value active" data-percentile="p50">
                                     <div class="range-value-amount" id="salary-p50">$185K</div>
                                     <div class="range-value-label">50th</div>
                                 </div>
-                                <div class="range-value">
+                                <div class="range-value" data-percentile="p90">
                                     <div class="range-value-amount" id="salary-p90">$220K</div>
                                     <div class="range-value-label">90th</div>
                                 </div>
@@ -550,7 +609,7 @@
                     <div class="equity-section">
                         <h2>Equity</h2>
                         <div class="equity-range">
-                            <div class="equity-value" id="equity-range">0.05% - 0.15%</div>
+                            <div class="equity-value" id="equity-range">0.10% - 0.25%</div>
                             <div class="equity-label">Typical equity range</div>
                         </div>
                         <p class="equity-note" id="equity-note">Equity at seed stage is typically higher to offset lower salaries and higher risk. Expect 4-year vesting with a 1-year cliff.</p>
@@ -594,31 +653,31 @@
     </footer>
 
     <script>
-        // Compensation data (realistic startup ranges)
+        // Compensation data (realistic startup ranges - equity increased)
         const compData = {
-            // Role base multipliers
+            // Role base multipliers with higher equity
             roles: {
-                'swe': { base: 150000, equity: [0.02, 0.08] },
-                'senior-swe': { base: 185000, equity: [0.05, 0.15] },
-                'staff-swe': { base: 230000, equity: [0.1, 0.25] },
-                'principal-swe': { base: 275000, equity: [0.15, 0.4] },
-                'em': { base: 210000, equity: [0.1, 0.25] },
-                'director': { base: 260000, equity: [0.2, 0.5] },
-                'vpe': { base: 320000, equity: [0.5, 1.5] },
-                'ml': { base: 175000, equity: [0.05, 0.12] },
-                'senior-ml': { base: 220000, equity: [0.08, 0.2] },
-                'data': { base: 160000, equity: [0.03, 0.1] },
-                'devops': { base: 170000, equity: [0.04, 0.12] },
-                'mobile': { base: 165000, equity: [0.04, 0.12] },
-                'frontend': { base: 155000, equity: [0.03, 0.1] },
-                'backend': { base: 165000, equity: [0.04, 0.12] }
+                'swe': { base: 150000, equity: [0.05, 0.20] },
+                'senior-swe': { base: 185000, equity: [0.10, 0.30] },
+                'staff-swe': { base: 230000, equity: [0.20, 0.50] },
+                'principal-swe': { base: 275000, equity: [0.35, 0.80] },
+                'em': { base: 210000, equity: [0.20, 0.45] },
+                'director': { base: 260000, equity: [0.40, 0.90] },
+                'vpe': { base: 320000, equity: [1.0, 2.5] },
+                'ml': { base: 175000, equity: [0.10, 0.30] },
+                'senior-ml': { base: 220000, equity: [0.15, 0.45] },
+                'data': { base: 160000, equity: [0.08, 0.25] },
+                'devops': { base: 170000, equity: [0.08, 0.25] },
+                'mobile': { base: 165000, equity: [0.08, 0.25] },
+                'frontend': { base: 155000, equity: [0.06, 0.20] },
+                'backend': { base: 165000, equity: [0.08, 0.25] }
             },
             // Stage multipliers
             stages: {
-                'seed': { salary: 0.85, equityMult: 1.5 },
-                'seriesA': { salary: 0.95, equityMult: 1.0 },
+                'seed': { salary: 0.85, equityMult: 1.8 },
+                'seriesA': { salary: 0.95, equityMult: 1.2 },
                 'seriesB': { salary: 1.05, equityMult: 0.7 },
-                'seriesC': { salary: 1.15, equityMult: 0.5 }
+                'seriesC': { salary: 1.15, equityMult: 0.4 }
             },
             // Location multipliers
             locations: {
@@ -639,6 +698,9 @@
             }
         };
 
+        let currentPercentile = 'p50';
+        let currentSalaries = { p10: 0, p50: 0, p90: 0 };
+
         function formatCurrency(num) {
             if (num >= 1000000) {
                 return '$' + (num / 1000000).toFixed(1) + 'M';
@@ -648,6 +710,40 @@
 
         function formatCurrencyFull(num) {
             return '$' + num.toLocaleString();
+        }
+
+        function setPercentile(percentile) {
+            currentPercentile = percentile;
+            
+            // Update toggle buttons
+            document.querySelectorAll('.percentile-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.percentile === percentile);
+            });
+
+            // Update range values
+            document.querySelectorAll('.range-value').forEach(val => {
+                val.classList.toggle('active', val.dataset.percentile === percentile);
+            });
+
+            // Update display
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const salary = currentSalaries[currentPercentile];
+            document.getElementById('salary-display').textContent = formatCurrencyFull(salary);
+
+            // Update label
+            const labels = {
+                'p10': '10th percentile (conservative)',
+                'p50': 'Median base salary',
+                'p90': '90th percentile (competitive)'
+            };
+            document.getElementById('salary-label').textContent = labels[currentPercentile];
+
+            // Update marker position
+            const positions = { 'p10': 10, 'p50': 50, 'p90': 90 };
+            document.getElementById('range-marker').style.left = positions[currentPercentile] + '%';
         }
 
         function updateCompensation() {
@@ -665,15 +761,17 @@
             const baseSalary = roleData.base * stageData.salary * locationMult * expMult;
             
             // Calculate percentiles
-            const p10 = Math.round(baseSalary * 0.85 / 1000) * 1000;
-            const p50 = Math.round(baseSalary / 1000) * 1000;
-            const p90 = Math.round(baseSalary * 1.2 / 1000) * 1000;
+            currentSalaries.p10 = Math.round(baseSalary * 0.85 / 1000) * 1000;
+            currentSalaries.p50 = Math.round(baseSalary / 1000) * 1000;
+            currentSalaries.p90 = Math.round(baseSalary * 1.2 / 1000) * 1000;
 
-            // Update salary display
-            document.getElementById('salary-median').textContent = formatCurrencyFull(p50);
-            document.getElementById('salary-p10').textContent = formatCurrency(p10);
-            document.getElementById('salary-p50').textContent = formatCurrency(p50);
-            document.getElementById('salary-p90').textContent = formatCurrency(p90);
+            // Update range display
+            document.getElementById('salary-p10').textContent = formatCurrency(currentSalaries.p10);
+            document.getElementById('salary-p50').textContent = formatCurrency(currentSalaries.p50);
+            document.getElementById('salary-p90').textContent = formatCurrency(currentSalaries.p90);
+
+            // Update main display
+            updateDisplay();
 
             // Calculate equity
             const equityLow = roleData.equity[0] * stageData.equityMult;
@@ -684,10 +782,10 @@
 
             // Update equity note based on stage
             const equityNotes = {
-                'seed': 'Seed stage equity is typically higher to offset lower cash compensation and higher risk. Standard 4-year vesting with 1-year cliff.',
-                'seriesA': 'Series A equity balances cash and upside. Expect standard 4-year vesting. Some companies offer acceleration on acquisition.',
-                'seriesB': 'Series B companies offer more competitive cash with moderate equity. RSUs may replace options at this stage.',
-                'seriesC': 'Later stage companies emphasize cash compensation. Equity is lower but more liquid with clearer exit path.'
+                'seed': 'Seed stage equity is significantly higher to compensate for lower cash and higher risk. Early employees often negotiate for additional grants. Standard 4-year vesting with 1-year cliff.',
+                'seriesA': 'Series A equity balances cash and upside. Strong candidates can negotiate above-band grants. Expect standard 4-year vesting, some companies offer acceleration.',
+                'seriesB': 'Series B companies offer more competitive cash with moderate equity. RSUs may replace options. Refresher grants become important for retention.',
+                'seriesC': 'Later stage companies emphasize cash compensation. Equity is lower in percentage terms but higher absolute value with clearer exit path.'
             };
             document.getElementById('equity-note').textContent = equityNotes[stage];
 
@@ -700,31 +798,31 @@
 
             // Stage insight
             if (stage === 'seed') {
-                insights.push('Seed stage companies typically offer 15-20% below market salary, offsetting with 2-3x more equity than later stages.');
+                insights.push('Seed stage companies typically offer 15-20% below market salary, offsetting with 2-3x more equity than later stages. First 10 employees often see 0.25-1%+ equity.');
             } else if (stage === 'seriesA') {
-                insights.push('Series A companies balance cash and equity. Top candidates can negotiate for either, depending on risk appetite.');
+                insights.push('Series A companies balance cash and equity. Top candidates can negotiate for either, depending on risk appetite. Typical employee #20-50 sees 0.1-0.3%.');
             } else {
-                insights.push('Later stage companies compete primarily on cash compensation, with equity representing a smaller portion of total comp.');
+                insights.push('Later stage companies compete primarily on cash compensation, with equity representing a smaller but more certain portion of total comp.');
             }
 
             // Location insight
             if (location === 'sf') {
-                insights.push('Bay Area remains the highest-paying market, though the gap has narrowed as remote work expands talent pools.');
+                insights.push('Bay Area remains the highest-paying market, though the gap has narrowed as remote work expands talent pools globally.');
             } else if (location === 'toronto') {
-                insights.push('Toronto offers strong talent at 15-20% below US rates. Consider USD-denominated offers to stay competitive.');
+                insights.push('Toronto offers strong talent at 15-20% below US rates. Many US startups now pay USD-denominated salaries to stay competitive for top talent.');
             } else if (location.includes('remote')) {
-                insights.push('Remote compensation varies widely. Some companies pay local rates, others use location-agnostic bands.');
+                insights.push('Remote compensation varies widely. Tier 1 companies pay location-agnostic rates; others discount 10-20% outside major hubs.');
             } else {
-                insights.push('Secondary markets are increasingly competitive. Top talent expects within 10% of SF rates.');
+                insights.push('Secondary markets are increasingly competitive. Top talent expects within 10% of SF rates, especially for senior roles.');
             }
 
             // Role insight
             if (role.includes('ml') || role.includes('senior-ml')) {
-                insights.push('ML/AI talent commands a 15-25% premium over equivalent generalist roles due to supply constraints.');
+                insights.push('ML/AI talent commands a 20-35% premium over equivalent generalist roles. Competition from big tech means startups must offer significant equity.');
             } else if (role === 'vpe' || role === 'director') {
-                insights.push('Engineering leadership comp varies significantly based on company size, team scope, and board relationships.');
+                insights.push('Engineering leadership comp varies significantly based on company size, team scope, and fundraising stage. Equity is often 2-3x IC equivalents.');
             } else {
-                insights.push('Top-tier individual contributors often earn more than first-line managers. IC tracks are increasingly common.');
+                insights.push('Top-tier individual contributors often earn more than first-line managers. IC tracks to Staff+ are increasingly common and well-compensated.');
             }
 
             document.getElementById('insight-1').textContent = insights[0];
@@ -735,6 +833,16 @@
         // Add event listeners
         document.querySelectorAll('select').forEach(select => {
             select.addEventListener('change', updateCompensation);
+        });
+
+        // Percentile toggle buttons
+        document.querySelectorAll('.percentile-btn').forEach(btn => {
+            btn.addEventListener('click', () => setPercentile(btn.dataset.percentile));
+        });
+
+        // Range value clicks
+        document.querySelectorAll('.range-value').forEach(val => {
+            val.addEventListener('click', () => setPercentile(val.dataset.percentile));
         });
 
         // Initial calculation
